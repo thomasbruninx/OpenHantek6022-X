@@ -216,12 +216,14 @@ MainWindow::MainWindow( HantekDsoControl *dsoControl, DsoSettings *settings, Exp
     addDockWidget( Qt::RightDockWidgetArea, triggerDock );
     addDockWidget( Qt::RightDockWidgetArea, spectrumDock );
 
-    restoreGeometry( dsoSettings->mainWindowGeometry );
-    restoreState( dsoSettings->mainWindowState );
-
     // Central oszilloscope widget
     dsoWidget = new DsoWidget( &dsoSettings->scope, &dsoSettings->view, spec, this );
     setCentralWidget( dsoWidget );
+
+    // Restore the dock layout only after the central widget is in place:
+    // with Qt6 on macOS restoreState() without a central widget crashes in QDockAreaLayout
+    restoreGeometry( dsoSettings->mainWindowGeometry );
+    restoreState( dsoSettings->mainWindowState );
 
     deviceCommandWidgets = { voltageDock, horizontalDock, triggerDock, spectrumDock, dsoWidget };
     deviceCommandActions = { ui->actionOpen, ui->actionSampling, ui->actionRefresh, ui->actionCalibrateOffset,

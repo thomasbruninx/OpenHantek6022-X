@@ -87,7 +87,7 @@ void DevicesListModel::updateDeviceList() {
             i.second->disconnectFromDevice();
         } else {
             if ( verboseLevel > 2 )
-                qDebug() << "  DevicesListModel::updateDeviceList()" << entry.name << "cannot connect";
+                qDebug() << "  DevicesListModel::updateDeviceList()" << entry.name << "cannot connect:" << entry.errorMessage;
             entry.canConnect = false;
         }
         entries.push_back( entry );
