@@ -6,6 +6,7 @@ class DsoConfigAnalysisPage;
 class DsoConfigScopePage;
 class DsoConfigColorsPage;
 class DsoSettings;
+class DsoConfigMcpPage;
 
 class QHBoxLayout;
 class QListWidget;
@@ -46,6 +47,7 @@ class DsoConfigDialog : public QDialog {
     DsoConfigScopePage *scopePage;
     DsoConfigAnalysisPage *analysisPage;
     DsoConfigColorsPage *colorsPage;
+    DsoConfigMcpPage *mcpPage = nullptr; ///< only with ENABLE_MCP
 
     QPushButton *acceptButton, *applyButton, *rejectButton;
     QShortcut *rejectShortcut;

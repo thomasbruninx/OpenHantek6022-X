@@ -133,6 +133,9 @@ We recommend homebrew to install the required libraries.
     brew update
     brew install libusb fftw qt6 cmake binutils create-dmg
 
+The optional MCP server (see [mcp-setup.md](mcp-setup.md)) is built by default and additionally uses Qt6 `Network`, which
+is part of the `qt6` formula. Use `cmake -DENABLE_MCP=OFF ..` to build without it.
+
 If you want to build an OSX bundle make sure the option in `openhantek/CMakeLists.txt` is set accordingly:
 
     option(BUILD_MACOSX_BUNDLE "Build MacOS app bundle" ON)

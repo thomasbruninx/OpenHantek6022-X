@@ -407,6 +407,7 @@ MainWindow::MainWindow( HantekDsoControl *dsoControl, DsoSettings *settings, Exp
     connect( this, &MainWindow::settingsLoaded, triggerDock, &TriggerDock::loadSettings );
     connect( this, &MainWindow::settingsLoaded, dsoControl, &HantekDsoControl::applySettings );
     connect( this, &MainWindow::settingsLoaded, dsoWidget, &DsoWidget::updateSlidersSettings );
+    remoteSpec = spec;
 
     connect( ui->actionOpen, &QAction::triggered, this, [ this, spec ]() {
         QString configFileName = QFileDialog::getOpenFileName( this, tr( "Open file" ), "", tr( "Settings (*.conf)" ), nullptr,
@@ -760,4 +761,21 @@ void MainWindow::closeEvent( QCloseEvent *event ) {
         dsoSettings->save();
     }
     QMainWindow::closeEvent( event );
+}
+
+
+void MainWindow::applyRemoteSettings() {
+    if ( !remoteSpec )
+        return;
+    emit settingsLoaded( &dsoSettings->scope, remoteSpec );
+    dsoWidget->updateTimebase( dsoSettings->scope.horizontal.timebase );
+    dsoWidget->updateTriggerMode();
+    dsoWidget->updateTriggerSlope();
+    dsoWidget->updateTriggerSource();
+    for ( ChannelID channel = 0; channel < remoteSpec->channels; ++channel ) {
+        dsoWidget->updateVoltageUsed( channel, dsoSettings->scope.voltage[ channel ].used );
+        dsoWidget->updateSpectrumUsed( channel, dsoSettings->scope.spectrum[ channel ].used );
+        dsoWidget->updateVoltageGain( channel );
+        dsoWidget->updateVoltageCoupling( channel );
+    }
 }

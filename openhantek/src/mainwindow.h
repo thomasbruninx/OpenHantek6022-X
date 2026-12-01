@@ -43,6 +43,9 @@ class MainWindow : public QMainWindow {
     void exporterStatusChanged( const QString &exporterName, const QString &status );
     void exporterProgressChanged();
     void deviceConnectionStateChanged( DeviceConnectionState state, const QString &message );
+    /// Push the (already modified) DsoSettingsScope into docks, scope widget and acquisition engine.
+    /// Same code path as "Open settings"; used by the optional MCP server so that remote changes show up in the GUI.
+    void applyRemoteSettings();
 
   protected:
     void closeEvent( QCloseEvent *event ) override;
@@ -60,6 +63,7 @@ class MainWindow : public QMainWindow {
     // Settings used for the whole program
     DsoSettings *dsoSettings;
     ExporterRegistry *exporterRegistry;
+    const Dso::ControlSpecification *remoteSpec = nullptr;
 
     // Taking screenshots
     enum screenshotType_t { SCREENSHOT, HARDCOPY, PRINTER };

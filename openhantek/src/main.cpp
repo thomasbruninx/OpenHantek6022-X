@@ -58,6 +58,10 @@
 
 #include "OH_VERSION.h"
 
+#ifdef OPENHANTEK_MCP
+#include "mcpbridge/mcpmanager.h"
+#endif
+
 using namespace Hantek;
 
 /// \brief Initialize resources and translations and show the main window.
@@ -94,6 +98,9 @@ int main( int argc, char *argv[] ) {
     // verboseLevel allows the fine granulated tracing of the program for easy testing and debugging
     // 0: quiet; 1,2: startup; 3,4: + user actions; 5,6: + data processing; 7 + USB
     int verboseLevel = 0;
+#ifdef OPENHANTEK_MCP
+    bool enableMcp = false;
+#endif
     QString font = defaultFont;         // defined in viewsettings.h
     int fontSize = defaultFontSize;     // defined in viewsettings.h
     int fontWeight = defaultFontWeight; // defined in viewsettings.h
@@ -193,7 +200,14 @@ int main( int argc, char *argv[] ) {
             "verbose", QCoreApplication::translate( "main", "Verbose tracing of program startup, ui and processing steps" ),
             QCoreApplication::translate( "main", "Level" ) );
         p.addOption( verboseOption );
+#ifdef OPENHANTEK_MCP
+        QCommandLineOption mcpOption( "mcp", QCoreApplication::translate( "main", "Start the MCP server for this session (see docs/mcp-setup.md)" ) );
+        p.addOption( mcpOption );
+#endif
         p.process( parserApp );
+#ifdef OPENHANTEK_MCP
+        enableMcp = p.isSet( mcpOption );
+#endif
         if ( p.isSet( configFileOption ) )
             configFileName = p.value( "config" );
         demoMode = p.isSet( demoModeOption );
@@ -526,6 +540,15 @@ int main( int argc, char *argv[] ) {
                       &MainWindow::exporterStatusChanged );
     openHantekMainWindow.show();
 
+#ifdef OPENHANTEK_MCP
+    // Optional MCP server (disabled unless enabled in the settings or with --mcp). Must be created after the main window
+    // and destroyed before the acquisition objects.
+    std::unique_ptr< McpManager > mcpManager( new McpManager( &openHantekMainWindow, &settings, &dsoControl, &postProcessing ) );
+    if ( enableMcp )
+        mcpManager->forceEnableForSession();
+    mcpManager->startIfEnabled();
+#endif
+
     //////// Start DSO thread and go into GUI main loop
     if ( verboseLevel )
         qDebug() << startupTime.elapsed() << "ms:"
@@ -540,6 +563,9 @@ int main( int argc, char *argv[] ) {
         qDebug() << startupTime.elapsed() << "ms:"
                  << "execute GUI main loop";
     int appStatus = openHantekApplication.exec();
+#ifdef OPENHANTEK_MCP
+    mcpManager->shutdown(); // stop serving and cancel pending requests before the acquisition is torn down
+#endif
 
     //////// Application closed, clean up step by step ////////
     if ( verboseLevel )

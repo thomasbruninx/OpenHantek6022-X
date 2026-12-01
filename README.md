@@ -26,6 +26,7 @@ OpenHantek6022 is a free software for **Hantek DSO6022** USB digital signal osci
 * [Building OpenHantek6022 from source](#building-openhantek6022-from-source)
 * [Install Prebuilt Binary Packages](#install-prebuilt-binary-packages)
 * [Run OpenHantek6022](#run-openhantek6022)
+* [MCP server for AI agents](#mcp-server-for-ai-agents-openhantek6022-x)
   + [Offset Calibration](#offset-calibration)
   + [OpenGL Support](#opengl-support)
   + [USB Access](#usb-access)
@@ -237,6 +238,17 @@ The top line of the program must display the correct firmware version (FW0210).
 I use this project mainly to explore how DSP software can improve and extend the [limitations](docs/limitations.md)
 of this kind of low level hardware. It would have been easy to spend a few bucks more to buy a powerful scope - but it would be much less fun :)
 Please refer also to the [developer info](docs/developer_info.md).
+
+## MCP server for AI agents (OpenHantek6022-X)
+
+This fork adds an optional, built-in [Model Context Protocol](https://modelcontextprotocol.io/) server so that AI agents (Claude Code,
+Claude Desktop, ...) can configure the scope, acquire waveforms, measure and analyse signals and help debug electronics.
+It uses the running application's instrument state (the GUI follows what the agent does) and is **disabled by default**.
+
+* Enable it in **Settings → MCP** (or start with `--mcp`); endpoint `http://127.0.0.1:8765/mcp`, bearer-token protected, loopback only.
+* 55 tools: device info, configuration, waveform capture/PNG images, measurements with validity/limitations, clock/reset/logic-level/bus-timing diagnostics, UART/SPI/I2C decoding, autoset and measurement sequences.
+* Build option `-DENABLE_MCP=ON|OFF` (default ON). Docs: [architecture](docs/mcp-architecture.md), [setup](docs/mcp-setup.md), [tools](docs/mcp-tools.md), [security](docs/mcp-security.md), [examples](docs/mcp-examples.md), [testing](docs/mcp-testing.md).
+* Quick start for Claude Code: `claude mcp add --transport http openhantek http://127.0.0.1:8765/mcp --header "Authorization: Bearer <token>"`
 
 ## Contribute
 We welcome any reported GitHub issue if you have a problem with this software. Send us a pull request for enhancements and fixes. Some random notes:

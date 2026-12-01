@@ -23,6 +23,11 @@
 
 #include "dsosettings.h"
 
+#ifdef OPENHANTEK_MCP
+#include "mcpbridge/mcpconfigpage.h"
+#include "mcpbridge/mcpmanager.h"
+#endif
+
 ////////////////////////////////////////////////////////////////////////////////
 // class DsoConfigDialog
 /// \brief Creates the configuration dialog and sets initial values.
@@ -48,6 +53,12 @@ DsoConfigDialog::DsoConfigDialog( DsoSettings *settings, QWidget *parent ) : QDi
     pagesWidget->addWidget( analysisPage );
     colorsPage = new DsoConfigColorsPage( settings );
     pagesWidget->addWidget( colorsPage );
+#ifdef OPENHANTEK_MCP
+    if ( McpManager::instance() ) {
+        mcpPage = new DsoConfigMcpPage( McpManager::instance() );
+        pagesWidget->addWidget( mcpPage );
+    }
+#endif
 
     acceptButton = new QPushButton( tr( "&Ok" ) );
     acceptButton->setDefault( true );
@@ -57,6 +68,12 @@ DsoConfigDialog::DsoConfigDialog( DsoSettings *settings, QWidget *parent ) : QDi
 
     createIcons();
     contentsWidget->setCurrentRow( 0 );
+#ifdef OPENHANTEK_MCP
+    if ( mcpPage && McpManager::showPageNext ) { // opened from the MCP status indicator
+        McpManager::showPageNext = false;
+        contentsWidget->setCurrentRow( contentsWidget->count() - 1 );
+    }
+#endif
 
     sectionsLayout = new QHBoxLayout;
     sectionsLayout->addWidget( contentsWidget );
@@ -108,6 +125,15 @@ void DsoConfigDialog::createIcons() {
     if ( settings->scope.toolTipVisible )
         colorsButton->setToolTip( tr( "Screen and printer colors, theme and style settings" ) );
 
+#ifdef OPENHANTEK_MCP
+    if ( mcpPage ) {
+        QListWidgetItem *mcpButton = new QListWidgetItem( contentsWidget );
+        mcpButton->setIcon( QIcon( ":config/scope.png" ) );
+        mcpButton->setText( tr( "MCP" ) );
+        if ( settings->scope.toolTipVisible )
+            mcpButton->setToolTip( tr( "Remote control of the oscilloscope by AI agents (Model Context Protocol)" ) );
+    }
+#endif
     connect( contentsWidget, &QListWidget::currentItemChanged, this, &DsoConfigDialog::changePage );
 }
 
@@ -124,6 +150,10 @@ void DsoConfigDialog::apply() {
     scopePage->saveSettings();
     analysisPage->saveSettings();
     colorsPage->saveSettings();
+#ifdef OPENHANTEK_MCP
+    if ( mcpPage )
+        mcpPage->saveSettings();
+#endif
 }
 
 
